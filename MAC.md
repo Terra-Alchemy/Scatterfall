@@ -14,7 +14,9 @@ To uninstall, delete that `Scatterfall.plugin`.
 
 ## State
 - Tests pass on an Apple chip, including `card_matches_processor` on Metal. Both chip types' builds load outside After Effects.
-- Not yet tried in After Effects. Start with no project open, run `tests/ae_controls.jsx` (File > Scripts > Run Script File) and render its queue.
+- Rendered in After Effects 27.0.1 on an M3 Pro: six looks and an assembling layer, on 1080p video. Metal and processor frames match, 8 and 32 bit both work, and Scatter 0 leaves the video unchanged.
+- `tests/ae_controls.jsx`, which tries every control, has not been run on a Mac. Start with no project open, run it (File > Scripts > Run Script File) and render its queue.
+- `Plugin Loading.log` says "No loaders recognized this plugin" even though the effect works. Check the Effect menu instead.
 - Not run on an Intel Mac.
 
 ## How it differs from Windows
