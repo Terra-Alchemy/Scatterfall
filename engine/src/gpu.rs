@@ -37,11 +37,13 @@ fn wait<F: Future>(f: F) -> F::Output {
 
 impl Gpu {
     fn open() -> Option<Self> {
-        let mut d = wgpu::InstanceDescriptor::new_without_display_handle(); d.backends = wgpu::Backends::DX12; d.flags = wgpu::InstanceFlags::empty();
+        let mut d = wgpu::InstanceDescriptor::new_without_display_handle(); d.backends = if cfg!(target_os = "macos") { wgpu::Backends::METAL } else { wgpu::Backends::DX12 }; d.flags = wgpu::InstanceFlags::empty();
         let adapter = wait(wgpu::Instance::new(d).request_adapter(&wgpu::RequestAdapterOptions { power_preference: wgpu::PowerPreference::HighPerformance, ..Default::default() })).ok()?;
         let info = adapter.get_info();
-        // Shared graphics can be slower than the processor, so only a card of its own counts.
-        if info.device_type != wgpu::DeviceType::DiscreteGpu { return None }
+        // Shared graphics can be slower than the processor, so only a card of its own counts,
+        // or an Apple chip, whose built-in graphics are fast but report themselves as shared.
+        let apple = cfg!(target_os = "macos") && info.name.starts_with("Apple");
+        if info.device_type != wgpu::DeviceType::DiscreteGpu && !apple { return None }
         let limits = adapter.limits(); let most = limits.max_buffer_size.min(limits.max_storage_buffer_binding_size as u64);
         let (device, queue) = wait(adapter.request_device(&wgpu::DeviceDescriptor { required_limits: limits, ..Default::default() })).ok()?;
         let bad = Arc::new(AtomicBool::new(false));

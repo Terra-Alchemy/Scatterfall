@@ -7,6 +7,10 @@ fn main() {
         Property::Category("Scatterfall"),
         #[cfg(target_os = "windows")]
         Property::CodeWin64X86("EffectMain"),
+        #[cfg(target_os = "macos")]
+        Property::CodeMacIntel64("EffectMain"),
+        #[cfg(target_os = "macos")]
+        Property::CodeMacARM64("EffectMain"),
         Property::AE_PiPL_Version { major: 2, minor: 0 },
         Property::AE_Effect_Spec_Version { major: 13, minor: 28 },
         Property::AE_Effect_Version { version: 0, subversion: 5, bugversion: 6, stage: Stage::Develop, build: 1 },
