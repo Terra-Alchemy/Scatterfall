@@ -216,6 +216,13 @@ fn real_age(samples: &[(f32, f32)], now: f32, from_start: bool, t: f32) -> Optio
     }.max(0.0))
 }
 
+/// Notes that the amount falls to `low` some time after the last sample. A layer that starts
+/// broken up and gathers later then begins with those grains gone, not just leaving.
+pub fn falls_later(samples: &mut Vec<(f32, f32)>, low: f32) {
+    let Some(&(t, v)) = samples.last() else { return };
+    if samples.iter().all(|s| s.1 > low) { samples.extend([(t + 1e5, v), (t + 1e5 + 1.0, low)]) }
+}
+
 const AMOUNT_TAIL: f32 = 0.6;
 /// How widely `torn` varies (its standard deviation).
 const TORN_SPREAD: f32 = 0.302;
@@ -788,6 +795,16 @@ mod tests {
         let a = real_age(&v, 1.0, true, 0.5).unwrap(); let b = real_age(&v, 1.9, true, 0.5).unwrap();
         assert!((a - 1.0).abs() < 1e-3 && (b - 0.1).abs() < 1e-3);
         assert!(real_age(&v, 2.1, true, 0.5).is_none());
+    }
+    /// A layer that starts at 100% and gathers later begins empty; one that never gathers still flies off.
+    #[test] fn gathering_layer_starts_empty() {
+        let (i, f) = card(); let s = Settings::default();
+        let r = |low: Option<f32>, now: f32| {
+            let mut samples: Vec<_> = (0..=40).map(|k| (k as f32 * 0.1, 1.0)).collect(); if let Some(l) = low { falls_later(&mut samples, l) }
+            seen(&render(&i, None, &[], &Clock::Real { samples, now, from_start: true }, &s, f, 200, 120))
+        };
+        for now in [0.0, 0.04, 0.3] { assert!(r(None, now) > 0.0); assert!(r(Some(1.0), now) == r(None, now)); assert!(r(Some(0.0), now) == 0.0) }
+        assert!(r(Some(0.5), 0.0) > 0.0 && r(Some(0.5), 0.0) < r(None, 0.0));
     }
     /// Glow must survive storage as straight alpha clipped at 1, or orange turns green.
     #[test] fn glow_keeps_its_hue_in_8_bit() {
