@@ -1,0 +1,12 @@
+[package]
+name = "scatterfall"
+version = "0.5.0"
+edition = "2024"
+[lib]
+crate-type = ["cdylib"]
+[dependencies]
+rayon = "1"
+after-effects = { git = "https://github.com/virtualritz/after-effects.git", rev = "c2eb86609b293f046b18bc3e18e110dcc9ae9f17" }
+scatterfall-engine = { path = "../engine" }
+[build-dependencies]
+pipl = { git = "https://github.com/virtualritz/after-effects.git", rev = "c2eb86609b293f046b18bc3e18e110dcc9ae9f17" }

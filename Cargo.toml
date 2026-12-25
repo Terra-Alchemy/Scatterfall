@@ -1,0 +1,6 @@
+[workspace]
+members = ["engine", "plugin"]
+resolver = "2"
+[profile.release]
+opt-level = 3
+lto = "thin"

@@ -1,0 +1,8 @@
+[package]
+name = "scatterfall-engine"
+version = "0.5.0"
+edition = "2021"
+[dependencies]
+bytemuck = "1.25.2"
+rayon = "1"
+wgpu = { version = "31.0.1", default-features = false, features = ["dx12", "wgsl"] }

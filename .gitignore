@@ -1,0 +1,7 @@
+/target
+/dist
+/reference
+/samples
+# Uses clips and a second plug-in that are only on the original computer
+/tests/ae_compare.jsx
+.DS_Store
