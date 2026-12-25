@@ -13,7 +13,7 @@ fn main() {
         Property::CodeMacARM64("EffectMain"),
         Property::AE_PiPL_Version { major: 2, minor: 0 },
         Property::AE_Effect_Spec_Version { major: 13, minor: 28 },
-        Property::AE_Effect_Version { version: 0, subversion: 5, bugversion: 6, stage: Stage::Develop, build: 1 },
+        Property::AE_Effect_Version { version: 0, subversion: 5, bugversion: 7, stage: Stage::Develop, build: 1 },
         Property::AE_Effect_Info_Flags(0),
         Property::AE_Effect_Global_OutFlags(OutFlags::DeepColorAware | OutFlags::NonParamVary | OutFlags::WideTimeInput),
         Property::AE_Effect_Global_OutFlags_2(

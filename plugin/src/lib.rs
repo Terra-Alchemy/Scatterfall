@@ -2,7 +2,7 @@
 use after_effects as ae;
 mod room;
 use rayon::prelude::*;
-use scatterfall_engine::{BLENDS, Clock, Frame, Grain, GRAINS, Image, Order, Pics, Settings, gpu, looks, render_with};
+use scatterfall_engine::{BLENDS, Clock, Frame, Grain, GRAINS, Image, Order, Pics, Settings, falls_later, gpu, looks, render_with};
 
 #[derive(Eq, PartialEq, Hash, Clone, Copy, Debug)]
 enum Ctl {
@@ -216,6 +216,15 @@ fn clock(ps: &Ps, d: &InData, pace: f32) -> Result<Clock, Error> {
     for t in times {
         let v = if t == now { num(ps, Ctl::Amount)? } else { ps.get_at(Ctl::Amount, Some(t), None, None)?.as_float_slider()?.value() as f32 };
         samples.push((t as f32 / scale as f32 * pace, v / 100.0));
+    }
+    // Grains out since the first frame either just left or are on their way home; the rest of the layer tells which.
+    if from_start && samples.iter().all(|s| s.1 > 0.0) {
+        let end = unsafe { (*d.as_ptr()).total_time }; let from = now + span as i32; let mut low = f32::MAX;
+        if end > from { for i in 0..=160i64 {
+            let t = from + ((end - from) as i64 * i / 160) as i32;
+            low = low.min(ps.get_at(Ctl::Amount, Some(t), None, None)?.as_float_slider()?.value() as f32 / 100.0);
+        } }
+        falls_later(&mut samples, low);
     }
     Ok(Clock::Real { samples, now: now as f32 / scale as f32 * pace, from_start })
 }
